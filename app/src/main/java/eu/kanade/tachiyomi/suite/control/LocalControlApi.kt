@@ -26,7 +26,7 @@ internal class LocalControlApi(
         }
 
         return when (request.path) {
-            "/sources" -> method(request, "GET") { sources() }
+            "/sources" -> method(request, "GET") { sources(request) }
             "/search" -> method(request, "GET") { search(request) }
             "/library" -> method(request, "GET") { library() }
             "/library/add", "/library/add-bulk" -> method(request, "POST") { add(request.body) }
@@ -45,8 +45,8 @@ internal class LocalControlApi(
         return block()
     }
 
-    private suspend fun sources(): LocalControlResponse {
-        val sources = enabledSources().map { source ->
+    private suspend fun sources(request: LocalControlRequest): LocalControlResponse {
+        val sources = enabledSources(ignoreLang = request.ignoresLangFilter()).map { source ->
             LocalControlSourceDto(
                 id = source.id,
                 name = source.name,
@@ -64,7 +64,7 @@ internal class LocalControlApi(
         val limit = LocalControlModels.parseSearchLimit(request.query["limit"])
         val selectedSourceId = request.query["source"]?.toLongOrNull()
             ?: request.query["sourceId"]?.toLongOrNull()
-        val sources = enabledSources().let { enabled ->
+        val sources = enabledSources(ignoreLang = request.ignoresLangFilter()).let { enabled ->
             if (selectedSourceId == null) {
                 enabled
             } else {
@@ -117,7 +117,8 @@ internal class LocalControlApi(
     }
 
     private suspend fun addOne(item: LocalControlAddItem): LocalControlAddResultDto {
-        val source = enabledSources().find { it.id == item.source }
+        // A companion that listed a source with all=true still needs to add from it afterwards.
+        val source = enabledSources(ignoreLang = true).find { it.id == item.source }
             ?: return LocalControlAddResultDto(
                 source = item.source,
                 url = item.url,
@@ -202,18 +203,35 @@ internal class LocalControlApi(
         graph.setMangaCategories.await(manga.id, categoryIds)
     }
 
-    private suspend fun enabledSources(): List<Source> {
+    /**
+     * Installed sources the control server may use. Default matches browse language filters.
+     * [ignoreLang] skips those filters so comic and other-language sources remain available,
+     * while sources the user disabled stay excluded.
+     */
+    private suspend fun enabledSources(ignoreLang: Boolean = false): List<Source> {
         val enabledLanguages = graph.sourcePreferences.enabledLanguages.get()
         val disabledSources = graph.sourcePreferences.disabledSources.get()
         val pinnedSources = graph.sourcePreferences.pinnedSources.get()
         return graph.sourceManager.getAll()
-            .filter { (it.legacyLang in enabledLanguages || it.isLocal()) && "${it.id}" !in disabledSources }
+            .filter { source ->
+                LocalControlModels.includeSource(
+                    lang = source.legacyLang,
+                    isLocal = source.isLocal(),
+                    disabled = "${source.id}" in disabledSources,
+                    enabledLanguages = enabledLanguages,
+                    ignoreLang = ignoreLang,
+                )
+            }
             .sortedWith(
                 compareBy(
                     { "${it.id}" !in pinnedSources },
                     { "${it.name.lowercase()} (${it.legacyLang})" },
                 ),
             )
+    }
+
+    private fun LocalControlRequest.ignoresLangFilter(): Boolean {
+        return LocalControlModels.ignoreLangFilter(query)
     }
 
     private fun Manga.toDto(sourceName: String) = LocalControlMangaDto(

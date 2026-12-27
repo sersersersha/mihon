@@ -78,6 +78,33 @@ internal object LocalControlModels {
         return parsed.coerceIn(1, MAX_SEARCH_LIMIT)
     }
 
+    /**
+     * True when the companion asked to ignore the browse language filter.
+     * `all=true` and `ignoreLang=true` are equivalent; any other value keeps the default filter.
+     */
+    fun ignoreLangFilter(query: Map<String, String>): Boolean {
+        return isTrueQuery(query["all"]) || isTrueQuery(query["ignoreLang"])
+    }
+
+    /**
+     * Whether a source should appear in control-server listing and search.
+     * Disabled sources stay hidden. With [ignoreLang], every remaining installed source is included,
+     * including comic sources whose language is outside the current browse filters.
+     */
+    fun includeSource(
+        lang: String,
+        isLocal: Boolean,
+        disabled: Boolean,
+        enabledLanguages: Set<String>,
+        ignoreLang: Boolean,
+    ): Boolean {
+        if (disabled) return false
+        if (ignoreLang) return true
+        return isLocal || lang in enabledLanguages
+    }
+
+    private fun isTrueQuery(raw: String?): Boolean = raw.equals("true", ignoreCase = true)
+
     fun parseAddItems(body: String): List<LocalControlAddItem> {
         val trimmed = body.trim()
         if (trimmed.isEmpty()) {

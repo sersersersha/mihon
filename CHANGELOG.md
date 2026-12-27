@@ -14,6 +14,8 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 ### Added
 - Add an optional localhost-only control server so a companion app on the same device can search sources and add series to the library
 
+- Let a companion app list and search every installed source, including comic sources outside the current language filters
+
 - Add Mihon Suite companion features: a side-by-side app id, `mihonsuite://` links, optional read-only progress sharing, and ReleaseDeck/Halftone actions
 
 - Add experimental high quality reader renderer (Settings → Advanced → Use high quality renderer) with better image scaling, page transition animations, dual page view and display cutout handling ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3388](https://github.com/mihonapp/mihon/pull/3388))
