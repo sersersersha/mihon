@@ -296,3 +296,5 @@ Suite does not read stock Mihon's private app data directory.
 The `Suite debug APK` workflow runs `./gradlew testDebugUnitTest` and `./gradlew assembleDebug`, uploads `app-universal-debug.apk`, and on pushes to `main` updates the `latest-debug` GitHub Release.
 
 CI debug builds use a generated debug keystore unless a base64 keystore secret is later configured for seamless in-place updates. If the signing key changes between downloads, uninstall the previous Suite debug build before installing the new APK.
+
+Release CI (`./gradlew assembleRelease -Pdist=ci`) enables Firebase telemetry, so `app/google-services.json` lists `app.mihon.suite` and `app.mihon.suite.debug`. Those entries reuse the upstream Mihon Firebase project IDs only so the Google Services plugin can generate resources. Crashlytics for this package is not registered in that Firebase project.
