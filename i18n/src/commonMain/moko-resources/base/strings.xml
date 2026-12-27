@@ -1112,7 +1112,7 @@
 
     <!-- Mihon Suite companion settings -->
     <string name="pref_category_suite">Companion Suite</string>
-    <string name="pref_suite_summary">Deep links, companion sync, and ReleaseDeck or Halftone actions</string>
+    <string name="pref_suite_summary">Deep links, companion sync, local control server, and ReleaseDeck or Halftone actions</string>
     <string name="pref_suite_group_features">Features</string>
     <string name="pref_suite_deeplinks">Enable mihonsuite:// deep links</string>
     <string name="pref_suite_deeplinks_summary">Open a series, issue, or search from ReleaseDeck and Halftone</string>
@@ -1136,6 +1136,13 @@
     <string name="pref_suite_application_id">Application ID</string>
     <string name="pref_suite_uri_scheme">URI scheme</string>
     <string name="pref_suite_provider_authority">ContentProvider authority</string>
+    <string name="pref_suite_group_control_server">Local control server</string>
+    <string name="pref_suite_control_server_info">This server is only for a companion app on this device. It listens on localhost and is never reachable from the network.</string>
+    <string name="pref_suite_control_server">Enable local control server</string>
+    <string name="pref_suite_control_server_summary">Let a companion app search sources and add series to the library while Mihon Suite is running</string>
+    <string name="pref_suite_control_server_token">Control server token</string>
+    <string name="pref_suite_control_server_token_summary">Optional. If set, the companion app must send this token. Leave empty to allow any app on this device to call the server.</string>
+    <string name="pref_suite_control_server_address">Server address</string>
     <string name="suite_action_track_halftone">Track in Halftone</string>
     <string name="suite_action_check_releasedeck">Check Releases in ReleaseDeck</string>
 </resources>

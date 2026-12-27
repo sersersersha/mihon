@@ -45,6 +45,7 @@ import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.NetworkPreferences
+import eu.kanade.tachiyomi.suite.control.LocalControlServerController
 import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegate
 import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.WebViewUtil
@@ -113,6 +114,8 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
     private lateinit var scope: CoroutineScope
 
     private val disableIncognitoReceiver = DisableIncognitoReceiver()
+
+    private val localControlServerController by lazy { LocalControlServerController.from(this) }
 
     @SuppressLint("LaunchActivityFromNotification")
     override fun onCreate() {
@@ -190,6 +193,8 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
         // Updates widget update
         widgetManager.init(scope)
+
+        localControlServerController.startObserving(scope)
 
         if (!LogcatLogger.isInstalled) {
             val minLogPriority = when {

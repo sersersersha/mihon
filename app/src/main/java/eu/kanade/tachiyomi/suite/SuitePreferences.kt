@@ -28,6 +28,10 @@ class SuitePreferences(
 
     val extraAllowlistPackages: Preference<String> = preferenceStore.getString("suite_allowlist_packages", "")
 
+    val controlServerEnabled: Preference<Boolean> = preferenceStore.getBoolean("suite_control_server_enabled", false)
+
+    val controlServerToken: Preference<String> = preferenceStore.getString("suite_control_server_token", "")
+
     fun releaseDeckPackageName(): String = sanitizePackageName(releaseDeckPackage.get(), DEFAULT_RELEASEDECK_PACKAGE)
 
     fun halftonePackageName(): String = sanitizePackageName(halftonePackage.get(), DEFAULT_HALFTONE_PACKAGE)
