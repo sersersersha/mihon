@@ -85,6 +85,8 @@ import eu.kanade.presentation.more.settings.screen.openSettings
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.extension.ExtensionManager
+import eu.kanade.tachiyomi.suite.SuiteDeepLinkHandler
+import eu.kanade.tachiyomi.suite.suiteDeepLinkUri
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.home.TabEvent
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
@@ -709,8 +711,13 @@ class MainActivity : BaseActivity() {
                 null
             }
             Intent.ACTION_VIEW -> {
+                val suiteUri = intent.suiteDeepLinkUri()
                 // Handling opening of backup files
-                if (intent.data.toString().endsWith(".tachibk")) {
+                if (suiteUri != null) {
+                    lifecycleScope.launch {
+                        SuiteDeepLinkHandler.handle(this@MainActivity, suiteUri, navigator)
+                    }
+                } else if (intent.data.toString().endsWith(".tachibk")) {
                     navigator.replaceAll(RestoreBackupRoute(intent.data.toString()))
                 }
                 // Deep link to add extension store
