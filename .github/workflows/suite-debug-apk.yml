@@ -1,0 +1,57 @@
+name: Suite debug APK
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  debug-apk:
+    name: Test and assemble debug APK
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Assemble debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mihon-suite-debug-${{ github.sha }}
+          path: app/build/outputs/apk/debug/app-universal-debug.apk
+
+      - name: Publish latest-debug release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
+        with:
+          tag_name: latest-debug
+          name: Mihon Suite latest debug
+          body: |
+            Installable debug APK for Mihon Suite (`app.mihon.suite`).
+
+            CI debug builds use a generated debug keystore unless a base64 keystore secret is later configured for seamless in-place updates. If the signing key changes, uninstall the previous debug build before installing a new APK.
+          files: app/build/outputs/apk/debug/app-universal-debug.apk
+          prerelease: true
+          make_latest: false
