@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.data.saver.Location
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
+import eu.kanade.tachiyomi.suite.SuiteReadNotifier
 import eu.kanade.tachiyomi.ui.reader.loader.ChapterLoader
 import eu.kanade.tachiyomi.ui.reader.loader.DownloadPageLoader
 import eu.kanade.tachiyomi.ui.reader.loader.HttpPageLoader
@@ -660,10 +661,16 @@ class ReaderViewModel(
 
         if (incognitoMode || page.status is Page.State.Error) return
 
-        val read = readerChapter.chapter.read || readerChapter.pages?.lastIndex == pageIndex
+        val wasRead = readerChapter.chapter.read
+        val read = wasRead || readerChapter.pages?.lastIndex == pageIndex
         // A page change in another chapter would replace that chapter's pending save
         if (pendingProgressChapter != readerChapter) saveChapterProgress()
         readerChapter.update { it.copy(lastPageRead = pageIndex, read = read) }
+        if (!wasRead && read) {
+            manga?.title?.let { seriesTitle ->
+                SuiteReadNotifier.notifyChapterRead(context, seriesTitle, readerChapter.chapter)
+            }
+        }
         pendingProgressSave?.cancel()
 
         if (readerChapter.pages?.lastIndex == pageIndex) {

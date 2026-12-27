@@ -10,12 +10,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.DownloadDropdownMenu
 import eu.kanade.presentation.manga.DownloadAction
+import eu.kanade.tachiyomi.suite.SuiteCompanionActions
+import eu.kanade.tachiyomi.suite.SuitePreferences
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.FilterList
@@ -74,6 +77,9 @@ fun MangaToolbar(
             }
 
             val filterTint = if (hasFilters) MaterialTheme.colorScheme.active else LocalContentColor.current
+            val context = LocalContext.current
+            val suitePreferences = remember { SuitePreferences.from(context) }
+            val showReturnTripActions = suitePreferences.returnTripActionsEnabled.get()
             AppBarActions(
                 actions = buildList {
                     if (isActionMode) {
@@ -146,6 +152,20 @@ fun MangaToolbar(
                             onClick = onClickEditNotes,
                         ),
                     )
+                    if (showReturnTripActions) {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.suite_action_track_halftone),
+                                onClick = { SuiteCompanionActions.trackSeriesInHalftone(context, title) },
+                            ),
+                        )
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.suite_action_check_releasedeck),
+                                onClick = { SuiteCompanionActions.checkReleasesInReleaseDeck(context, title) },
+                            ),
+                        )
+                    }
                 },
             )
         },

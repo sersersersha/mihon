@@ -28,6 +28,7 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.more.settings.screen.about.getVersionName
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.tachiyomi.suite.SettingsSuiteScreen
 import kotlinx.serialization.Serializable
 import mihon.core.navigation.AboutRoute
 import mihon.core.navigation.LocalNavigator
@@ -227,6 +228,12 @@ data object SettingsMainScreen : NavKey {
             subtitleRes = MR.strings.pref_advanced_summary,
             icon = MaterialSymbols.Rounded.Code,
             screen = SettingsAdvancedScreen,
+        ),
+        Item(
+            titleRes = MR.strings.pref_category_suite,
+            subtitleRes = MR.strings.pref_suite_summary,
+            icon = MaterialSymbols.Rounded.Sync,
+            screen = SettingsSuiteScreen,
         ),
         Item(
             titleRes = MR.strings.pref_category_about,

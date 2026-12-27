@@ -1109,4 +1109,33 @@
     <string name="donationCampaign.paragraph3">Regardless, Mihon will continue to be maintained by me and the volunteers, and it will stay open source.</string>
     <string name="donationCampaign.contactPlatform">Discord</string>
     <string name="donationCampaign.dismiss">Dismiss</string>
+
+    <!-- Mihon Suite companion settings -->
+    <string name="pref_category_suite">Companion Suite</string>
+    <string name="pref_suite_summary">Deep links, companion sync, and ReleaseDeck or Halftone actions</string>
+    <string name="pref_suite_group_features">Features</string>
+    <string name="pref_suite_deeplinks">Enable mihonsuite:// deep links</string>
+    <string name="pref_suite_deeplinks_summary">Open a series, issue, or search from ReleaseDeck and Halftone</string>
+    <string name="pref_suite_sync">Allow Companion Suite Sync</string>
+    <string name="pref_suite_sync_summary">Read-only ContentProvider for comic titles and reading progress</string>
+    <string name="pref_suite_sync_warning">Turning this on lets other apps on this device query those read-only comic title and reading-progress fields. Credentials, cookies, and files are never shared.</string>
+    <string name="pref_suite_notify_read">Notify companion apps when a chapter is marked read</string>
+    <string name="pref_suite_notify_read_summary">Send a best-effort broadcast to ReleaseDeck and Halftone</string>
+    <string name="pref_suite_return_trip">Show return-trip actions</string>
+    <string name="pref_suite_return_trip_summary">Show Halftone and ReleaseDeck actions on series menus</string>
+    <string name="pref_suite_group_apps">Companion apps</string>
+    <string name="pref_suite_releasedeck_package">ReleaseDeck package name</string>
+    <string name="pref_suite_halftone_package">Halftone package name</string>
+    <string name="pref_suite_allowlist">Extra sync allowlist packages</string>
+    <string name="pref_suite_allowlist_summary">Comma-separated package names allowed to query Companion Suite Sync</string>
+    <string name="pref_suite_releasedeck_status">ReleaseDeck</string>
+    <string name="pref_suite_halftone_status">Halftone</string>
+    <string name="pref_suite_installed">Installed</string>
+    <string name="pref_suite_not_installed">Not installed</string>
+    <string name="pref_suite_group_ids">This build</string>
+    <string name="pref_suite_application_id">Application ID</string>
+    <string name="pref_suite_uri_scheme">URI scheme</string>
+    <string name="pref_suite_provider_authority">ContentProvider authority</string>
+    <string name="suite_action_track_halftone">Track in Halftone</string>
+    <string name="suite_action_check_releasedeck">Check Releases in ReleaseDeck</string>
 </resources>

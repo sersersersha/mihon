@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.presentation.components.UpIcon
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.tachiyomi.suite.SettingsSuiteScreen
 import kotlinx.coroutines.flow.collectLatest
 import mihon.core.navigation.LocalBackButtonVisibility
 import mihon.core.navigation.LocalNavigator
@@ -285,6 +286,7 @@ private val settingScreens = listOf(
     SettingsDataScreen,
     SettingsSecurityScreen,
     SettingsAdvancedScreen,
+    SettingsSuiteScreen,
 )
 
 private data class SettingsData(

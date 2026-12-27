@@ -1,7 +1,9 @@
 package eu.kanade.domain.chapter.interactor
 
+import android.content.Context
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.download.interactor.DeleteDownload
+import eu.kanade.tachiyomi.suite.SuiteReadNotifier
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.model.Chapter
@@ -13,6 +15,7 @@ import tachiyomi.domain.manga.repository.MangaRepository
 
 @Inject
 class SetReadStatus(
+    private val context: Context,
     private val downloadPreferences: DownloadPreferences,
     private val deleteDownload: DeleteDownload,
     private val mangaRepository: MangaRepository,
@@ -44,6 +47,17 @@ class SetReadStatus(
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
             return Result.InternalError(e)
+        }
+
+        if (read) {
+            chaptersToUpdate
+                .groupBy { it.mangaId }
+                .forEach { (mangaId, chapters) ->
+                    val manga = mangaRepository.getMangaById(mangaId)
+                    chapters.forEach { chapter ->
+                        SuiteReadNotifier.notifyChapterRead(context, manga.title, chapter.copy(read = true))
+                    }
+                }
         }
 
         if (read && downloadPreferences.removeAfterMarkedAsRead.get()) {

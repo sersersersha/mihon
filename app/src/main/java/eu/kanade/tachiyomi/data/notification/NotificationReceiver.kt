@@ -10,6 +10,7 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreWorker
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
+import eu.kanade.tachiyomi.suite.SuiteReadNotifier
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.util.system.cancelNotification
@@ -92,7 +93,7 @@ class NotificationReceiver : BroadcastReceiver() {
                 val urls = intent.getStringArrayExtra(EXTRA_CHAPTER_URL) ?: return
                 val mangaId = intent.getLongExtra(EXTRA_MANGA_ID, -1)
                 if (mangaId > -1) {
-                    markAsRead(urls, mangaId)
+                    markAsRead(context, urls, mangaId)
                 }
             }
             // Download manga chapters
@@ -165,18 +166,21 @@ class NotificationReceiver : BroadcastReceiver() {
      * @param chapterUrls URLs of chapter to mark as read
      * @param mangaId id of manga
      */
-    private fun markAsRead(chapterUrls: Array<String>, mangaId: Long) {
+    private fun markAsRead(context: Context, chapterUrls: Array<String>, mangaId: Long) {
         launchAsync {
+            val manga = getManga.await(mangaId)
             val toUpdate = chapterUrls.mapNotNull { getChapter.await(it, mangaId) }
                 .map {
                     if (downloadPreferences.removeAfterMarkedAsRead.get()) {
-                        val manga = getManga.await(mangaId)
                         if (manga != null) {
                             val source = sourceManager.get(manga.source)
                             if (source != null) {
                                 downloadManager.deleteChapters(listOf(it), manga, source)
                             }
                         }
+                    }
+                    if (!it.read && manga != null) {
+                        SuiteReadNotifier.notifyChapterRead(context, manga.title, it.copy(read = true))
                     }
                     ChapterUpdate(it.id) { read = true }
                 }
