@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.tachiyomi.BuildConfig
+import eu.kanade.tachiyomi.suite.control.LocalControlServer
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import kotlinx.serialization.Serializable
 import tachiyomi.i18n.MR
@@ -47,6 +48,7 @@ data object SettingsSuiteScreen : SearchableSettings {
         }
         val applicationId = BuildConfig.APPLICATION_ID
         val authority = SuiteContentContract.authority(applicationId)
+        val controlServerUrl = "http://${LocalControlServer.LOOPBACK_HOST}:${LocalControlServer.DEFAULT_PORT}"
 
         return listOf(
             Preference.PreferenceGroup(
@@ -74,6 +76,31 @@ data object SettingsSuiteScreen : SearchableSettings {
                         preference = preferences.returnTripActionsEnabled,
                         title = stringResource(MR.strings.pref_suite_return_trip),
                         subtitle = stringResource(MR.strings.pref_suite_return_trip_summary),
+                    ),
+                ),
+            ),
+            Preference.PreferenceGroup(
+                title = stringResource(MR.strings.pref_suite_group_control_server),
+                preferenceItems = listOf(
+                    Preference.PreferenceItem.InfoPreference(
+                        title = stringResource(MR.strings.pref_suite_control_server_info),
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = preferences.controlServerEnabled,
+                        title = stringResource(MR.strings.pref_suite_control_server),
+                        subtitle = stringResource(MR.strings.pref_suite_control_server_summary),
+                    ),
+                    Preference.PreferenceItem.EditTextPreference(
+                        preference = preferences.controlServerToken,
+                        title = stringResource(MR.strings.pref_suite_control_server_token),
+                    ),
+                    Preference.PreferenceItem.InfoPreference(
+                        title = stringResource(MR.strings.pref_suite_control_server_token_summary),
+                    ),
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(MR.strings.pref_suite_control_server_address),
+                        subtitle = controlServerUrl,
+                        onClick = { context.copyToClipboard(controlServerUrl, controlServerUrl) },
                     ),
                 ),
             ),
