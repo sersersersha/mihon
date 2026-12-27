@@ -35,7 +35,7 @@ android {
     namespace = "eu.kanade.tachiyomi"
 
     defaultConfig {
-        applicationId = "app.mihon"
+        applicationId = "app.mihon.suite"
 
         versionCode = 41
         versionName = "0.21.3"
@@ -70,7 +70,6 @@ android {
 
     buildTypes {
         val debug = getByName("debug") {
-            applicationIdSuffix = ".dev"
             isPseudoLocalesEnabled = true
         }
         val release = getByName("release") {
