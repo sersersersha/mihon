@@ -26,10 +26,63 @@ class LocalControlModelsTest {
     }
 
     @Test
+    fun `reads all and ignoreLang as a request to skip language filters`() {
+        LocalControlModels.ignoreLangFilter(emptyMap()) shouldBe false
+        LocalControlModels.ignoreLangFilter(mapOf("all" to "false")) shouldBe false
+        LocalControlModels.ignoreLangFilter(mapOf("all" to "true")) shouldBe true
+        LocalControlModels.ignoreLangFilter(mapOf("ignoreLang" to "TRUE")) shouldBe true
+        LocalControlModels.ignoreLangFilter(mapOf("all" to "true", "q" to "batman")) shouldBe true
+    }
+
+    @Test
+    fun `keeps language filters by default and includes every enabled comic source when asked`() {
+        val englishComic = sourceIncluded(lang = "en", enabledLanguages = setOf("ja"))
+        englishComic shouldBe false
+
+        val englishComicIgnoringLang = sourceIncluded(
+            lang = "en",
+            enabledLanguages = setOf("ja"),
+            ignoreLang = true,
+        )
+        englishComicIgnoringLang shouldBe true
+
+        val otherLangComic = sourceIncluded(
+            lang = "fr",
+            enabledLanguages = setOf("en"),
+            ignoreLang = true,
+        )
+        otherLangComic shouldBe true
+
+        val disabledComic = sourceIncluded(
+            lang = "en",
+            disabled = true,
+            enabledLanguages = setOf("ja"),
+            ignoreLang = true,
+        )
+        disabledComic shouldBe false
+    }
+
+    @Test
     fun `rejects an add request without a url`() {
         val error = runCatching {
             LocalControlModels.parseAddItems("""{"source":1}""")
         }.exceptionOrNull() as LocalControlHttpException
         error.status shouldBe 400
+    }
+
+    private fun sourceIncluded(
+        lang: String,
+        enabledLanguages: Set<String>,
+        isLocal: Boolean = false,
+        disabled: Boolean = false,
+        ignoreLang: Boolean = false,
+    ): Boolean {
+        return LocalControlModels.includeSource(
+            lang = lang,
+            isLocal = isLocal,
+            disabled = disabled,
+            enabledLanguages = enabledLanguages,
+            ignoreLang = ignoreLang,
+        )
     }
 }

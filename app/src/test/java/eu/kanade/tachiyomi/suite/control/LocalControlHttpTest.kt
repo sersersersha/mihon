@@ -18,6 +18,16 @@ class LocalControlHttpTest {
     }
 
     @Test
+    fun `parses all and ignoreLang query flags`() {
+        val raw = "GET /sources?all=true&ignoreLang=true HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n"
+        val request = LocalControlHttp.readRequest(ByteArrayInputStream(raw.toByteArray()))
+        request.path shouldBe "/sources"
+        request.query["all"] shouldBe "true"
+        request.query["ignoreLang"] shouldBe "true"
+        LocalControlModels.ignoreLangFilter(request.query) shouldBe true
+    }
+
+    @Test
     fun `parses a POST request body`() {
         val body = """{"source":1,"url":"/manga/1"}"""
         val raw = "POST /library/add HTTP/1.1\r\nContent-Length: ${body.length}\r\n\r\n$body"
